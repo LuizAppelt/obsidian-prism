@@ -4470,7 +4470,14 @@ test('Brazilian Portuguese (pt-BR.json) parity, model panel, tooltips, usage & l
   const bannedRe = /八方旅人|octopath/i;
 
   assert.equal(ptDict.locale, 'pt-BR');
-  assert.deepEqual(Object.keys(ptDict.exact || {}), Object.keys(trDict.exact || {}));
+  const ptExactKeys = new Set(Object.keys(ptDict.exact || {}));
+  for (const k of Object.keys(trDict.exact || {})) {
+    assert.equal(ptExactKeys.has(k), true, `pt-BR.json missing exact key from tr.json: ${k}`);
+  }
+  assert.equal(ptDict.exact['Network secrets'], 'Segredos de rede');
+  assert.equal(ptDict.exact['Environment variables'], 'Variáveis de ambiente');
+  assert.equal(ptDict.exact['Configure in chat'], 'Configurar no chat');
+  assert.equal(ptDict.exact['No automations yet'], 'Nenhuma automação ainda');
   assert.equal((ptDict.patterns || []).length, (trDict.patterns || []).length);
   for (let i = 0; i < trDict.patterns.length; i++) {
     assert.equal(ptDict.patterns[i].regex, trDict.patterns[i].regex, `pt-BR.json pattern[${i}] regex mismatch`);

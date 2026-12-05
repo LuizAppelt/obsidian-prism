@@ -1194,6 +1194,8 @@ test('Brazilian Portuguese (pt-BR) Swarm localization: locale gating, parity, si
   const ptSwarmDict = JSON.parse(fs.readFileSync(path.join(ROOT, 'vendor/host-i18n/swarm-pt-BR.json'), 'utf8'));
   assert.equal(ptSwarmDict.locale, 'pt-BR');
   assert.ok(ptSwarmDict.exact && ptSwarmDict.exact.Board, 'swarm-pt-BR.json must contain Board translation');
+  assert.equal(ptSwarmDict.exact.Threads, 'Frentes');
+  assert.equal(ptSwarmDict.protectedUiKeys.threads, 'Frentes');
   assert.deepEqual(Object.keys(ptSwarmDict.exact).sort(), Object.keys(trSwarmDict.exact).sort());
   assert.equal((ptSwarmDict.patterns || []).length, (trSwarmDict.patterns || []).length);
   assert.equal((ptSwarmDict.optionPatterns || []).length, (trSwarmDict.optionPatterns || []).length);
