@@ -175,6 +175,7 @@
       if (low === 'fr' || low.startsWith('fr-') || low === 'french') return 'fr';
       if (low === 'de' || low.startsWith('de-') || low === 'german') return 'de';
       if (low === 'tr' || low.startsWith('tr-') || low === 'turkish' || low === 'turkce' || low === 'türkçe') return 'tr';
+      if (low === 'pt' || low.startsWith('pt-') || low === 'portuguese' || low === 'portugues' || low === 'português') return 'pt-BR';
       return 'en';
     }
 
