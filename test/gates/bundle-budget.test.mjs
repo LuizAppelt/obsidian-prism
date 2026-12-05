@@ -157,15 +157,19 @@ test('Law 4+: Declarative CHANNEL_REGISTRY multi-channel payloads stay within pe
     assert.equal(row.enabled, false);
     assert.equal(row.bytes, 0);
   }
-  const trI18nCfg = { ...allEnabledCfg, language: 'tr', hostLocalization: 'on' };
-  for (const id of ['hostI18n', 'swarmI18n']) {
-    const ch = cdp.findChannel(id);
-    assert.ok(ch, `Channel ${id} must be registered`);
-    assert.equal(ch.shouldEnable(trI18nCfg), true, `${id} shouldEnable must be true for tr`);
-    const expr = ch.build(trI18nCfg, { noDiskCache: true });
-    const bytes = Buffer.byteLength(expr, 'utf8');
-    assert.ok(bytes > 0 && bytes <= ch.budgetBytes, `Channel ${id}[tr] payload ${bytes} B exceeds budgetBytes ${ch.budgetBytes} B`);
-    lines.push(`${id}[tr]=${bytes}B/${ch.budgetBytes}B`);
+  for (const [loc, cfg] of [
+    ['tr', { ...allEnabledCfg, language: 'tr', hostLocalization: 'on' }],
+    ['pt-BR', { ...allEnabledCfg, language: 'pt-BR', hostLocalization: 'on' }],
+  ]) {
+    for (const id of ['hostI18n', 'swarmI18n']) {
+      const ch = cdp.findChannel(id);
+      assert.ok(ch, `Channel ${id} must be registered`);
+      assert.equal(ch.shouldEnable(cfg), true, `${id} shouldEnable must be true for ${loc}`);
+      const expr = ch.build(cfg, { noDiskCache: true });
+      const bytes = Buffer.byteLength(expr, 'utf8');
+      assert.ok(bytes > 0 && bytes <= ch.budgetBytes, `Channel ${id}[${loc}] payload ${bytes} B exceeds budgetBytes ${ch.budgetBytes} B`);
+      lines.push(`${id}[${loc}]=${bytes}B/${ch.budgetBytes}B`);
+    }
   }
 
   console.log(`[bundle-budget] Channels (${report.channels.length}): ${lines.join(', ')}`);

@@ -301,11 +301,12 @@ function makeMiniDoc() {
   return doc;
 }
 
-// ── P0-1: host-i18n-runtime.js 土耳其语零中文注入守卫 ──
-test('P0-1: host-i18n-runtime.js injects 0 Chinese into tr locale while preserving zh-CN', () => {
+// ── P0-1: host-i18n-runtime.js 土耳其语/巴西葡萄牙语零中文注入守卫 ──
+test('P0-1: host-i18n-runtime.js injects 0 Chinese into tr & pt-BR locales while preserving zh-CN', () => {
   const revSrc = fs.readFileSync(path.join(ROOT, 'vendor', 'host-i18n', 'reverse-patterns.js'), 'utf8');
   const rtSrc = fs.readFileSync(path.join(ROOT, 'vendor', 'host-i18n', 'host-i18n-runtime.js'), 'utf8');
   const trDict = JSON.parse(fs.readFileSync(path.join(ROOT, 'vendor', 'host-i18n', 'tr.json'), 'utf8'));
+  const ptDict = JSON.parse(fs.readFileSync(path.join(ROOT, 'vendor', 'host-i18n', 'pt-BR.json'), 'utf8'));
   const zhDict = JSON.parse(fs.readFileSync(path.join(ROOT, 'vendor', 'host-i18n', 'zh-CN.json'), 'utf8'));
 
   const runForLocale = (locale, dict) => {
@@ -364,6 +365,12 @@ test('P0-1: host-i18n-runtime.js injects 0 Chinese into tr locale while preservi
   assert.equal(CJK_RE.test(trOut.incText), false, `tr Also-includes leaked Chinese: ${trOut.incText}`);
   assert.ok(trOut.alertText.includes('Yazın'), `tr alert should translate Type -> Yazın, got: ${trOut.alertText}`);
   assert.equal(trOut.incText.includes('在此项目中工作时'), false, 'tr must not receive Chinese sandwich rewrite');
+
+  const ptOut = runForLocale('pt-BR', ptDict);
+  assert.equal(CJK_RE.test(ptOut.alertText), false, `pt-BR plan-command-fyi-alert leaked Chinese: ${ptOut.alertText}`);
+  assert.equal(CJK_RE.test(ptOut.incText), false, `pt-BR Also-includes leaked Chinese: ${ptOut.incText}`);
+  assert.ok(ptOut.alertText.includes('Digite'), `pt-BR alert should translate Type -> Digite, got: ${ptOut.alertText}`);
+  assert.equal(ptOut.incText.includes('在此项目中工作时'), false, 'pt-BR must not receive Chinese sandwich rewrite');
 
   const zhOut = runForLocale('zh-CN', zhDict);
   assert.ok(zhOut.alertText.includes('输入'), `zh-CN alert must still inject 输入, got: ${zhOut.alertText}`);
